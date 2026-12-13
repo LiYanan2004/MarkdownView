@@ -594,13 +594,13 @@ extension MarkdownDocumentParser {
         var reparsedRootBlockIndex = rootBlockRanges.count - 1
 
         while reparsedRootBlockIndex > 0 {
-            let previousRootBlockRange = rootBlockRanges[reparsedRootBlockIndex - 1]
-            let currentRootBlockRange = rootBlockRanges[reparsedRootBlockIndex]
-            let separatorText = sourceText[
-                previousRootBlockRange.upperBound..<currentRootBlockRange.lowerBound
-            ]
+            let previousBlockEnd = rootBlockRanges[reparsedRootBlockIndex - 1].upperBound
+            let currentBlockStart = rootBlockRanges[reparsedRootBlockIndex].lowerBound
 
-            if separatorText.contains("\n\n") {
+            // swift-markdown can extend a setext heading's range into the next paragraph.
+            // Reparse overlapping blocks together because there is no gap to inspect.
+            if previousBlockEnd < currentBlockStart,
+               sourceText[previousBlockEnd..<currentBlockStart].contains("\n\n") {
                 break
             }
 
