@@ -45,17 +45,37 @@ struct SwiftMathTypesettingTests {
     }
 
     @Test(
-        "Finds no metrics for words in a script the math font can't draw",
+        "Uses Armenian text when SwiftMath can measure it",
         .tags(.math, .rendering, .regression)
     )
     @MainActor
-    func findsNoMetricsForWordsInAScriptTheMathFontCantDraw() {
-        #expect(
-            SwiftMathTypesetting.metrics(
-                for: #"0 \text{-ից մինչև } 2^{32} - 1"#, fontSize: 15, labelMode: .display
-            ) == nil
+    func measuresArmenianTextWhenSupported() {
+        let label = MTMathUILabel()
+        // SwiftMath 1.8 added fallback fonts. Measure the word without spaces or operators.
+        label.latex = #"\text{մինչև}"#
+        label.fontSize = 15
+        label.labelMode = .display
+
+        let metrics = SwiftMathTypesetting.metrics(
+            for: #"0 \text{-ից մինչև } 2^{32} - 1"#, fontSize: 15, labelMode: .display
         )
+        let supportsArmenian = label.intrinsicContentSize.width > 0
+        #expect((metrics != nil) == supportsArmenian)
+    }
+
+    @Test("Measures Cyrillic text in a formula", .tags(.math, .rendering, .regression))
+    @MainActor
+    func measuresCyrillicText() {
         #expect(SwiftMathTypesetting.metrics(for: #"\text{до } 2^{32}"#, fontSize: 15, labelMode: .text) != nil)
+    }
+
+    @Test(
+        "Rejects a formula containing a zero-width word joiner",
+        .tags(.math, .rendering, .regression)
+    )
+    @MainActor
+    func rejectsZeroWidthWordJoiner() {
+        #expect(SwiftMathTypesetting.metrics(for: "x\\text{\u{2060}}", fontSize: 15, labelMode: .text) == nil)
     }
 }
 
