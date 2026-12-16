@@ -36,6 +36,39 @@ struct MarkdownIncrementalParserTests {
     }
 
     @Test(
+        "Matches a full parse when appending to text directly after a setext heading",
+        .tags(.parsing, .incrementalParsing),
+        arguments: ["Title\n=\nbody", "Some text\n---\nmore text"]
+    )
+    func appendsToTextDirectlyAfterSetextHeading(_ markdown: String) {
+        MarkdownViewTestSupport.assertStreamingMatchesFullParse(markdown: markdown + "x")
+    }
+
+    @Test(
+        "Reparses a setext heading with its following paragraph and preserves earlier blocks",
+        .tags(.parsing, .incrementalParsing),
+        arguments: [
+            ("Title\n=\nbody", 0),
+            ("Some text\n---\nmore text", 0),
+            ("Earlier paragraph\n\nTitle\n=\nbody", 1)
+        ]
+    )
+    func reparsesOverlappingSetextHeading(_ markdown: String, stablePrefixRootBlockCount: Int) {
+        let previousResult = MarkdownViewTestSupport.makeParseResult(markdown: markdown)
+        let updatedMarkdown = markdown + "x"
+        let result = MarkdownDocumentParser.parse(
+            MarkdownViewTestSupport.makeParseRequest(markdown: updatedMarkdown),
+            previousState: previousResult
+        )
+
+        #expect(result.parsingStrategy == .incremental(stablePrefixRootBlockCount: stablePrefixRootBlockCount))
+        #expect(
+            MarkdownViewTestSupport.documentDebugDescription(result.document)
+                == MarkdownViewTestSupport.fullParseDocumentDescription(markdown: updatedMarkdown)
+        )
+    }
+
+    @Test(
         "Reparses the last root block for a closed code-fence append",
         .tags(.parsing, .incrementalParsing)
     )
