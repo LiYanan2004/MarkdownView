@@ -22,14 +22,17 @@ extension View {
     ///
     /// - parameter edges: The set of edges to pad for headings. The default is `Edge.Set.top`.
     /// - parameter length: The length of the vertical padding on each side.
-    /// - parameter headingLevels: The heading levels to use the specified padding length.
+    /// - parameter headingLevel: The first heading level to pad.
+    /// - parameter otherHeadingLevels: Additional heading levels to pad.
     @_disfavoredOverload
     nonisolated public func padding(
         _ edges: Edge.Set = .top,
         _ length: CGFloat,
-        for headingLevels: HeadingLevel...
+        for headingLevel: HeadingLevel,
+        _ otherHeadingLevels: HeadingLevel...
     ) -> some View {
-        transformEnvironment(\.headingPaddings) { paddings in
+        let headingLevels = [headingLevel] + otherHeadingLevels
+        return transformEnvironment(\.headingPaddings) { paddings in
             for headingLevel in headingLevels {
                 if edges.contains(.top) {
                     paddings[headingLevel.rawValue, .top] = length
@@ -53,9 +56,11 @@ extension View {
     @_disfavoredOverload
     nonisolated public func padding(
         _ insets: EdgeInsets,
-        for headingLevels: HeadingLevel...
+        for headingLevel: HeadingLevel,
+        _ otherHeadingLevels: HeadingLevel...
     ) -> some View {
-        transformEnvironment(\.headingPaddings) { paddings in
+        let headingLevels = [headingLevel] + otherHeadingLevels
+        return transformEnvironment(\.headingPaddings) { paddings in
             for headingLevel in headingLevels {
                 paddings[headingLevel.rawValue] = insets
             }
