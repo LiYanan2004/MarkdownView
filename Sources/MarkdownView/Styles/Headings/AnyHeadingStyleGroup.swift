@@ -27,5 +27,3 @@ extension AnyHeadingStyleGroup: HeadingStyleGroup {
     public var h5: AnyShapeStyle { _h5 }
     public var h6: AnyShapeStyle { _h6 }
 }
-
-extension AnyHeadingStyleGroup: Equatable { }
